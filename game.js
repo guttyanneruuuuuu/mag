@@ -329,11 +329,28 @@ const Game = (() => {
 
   function drawGoal(gx, gy, color) {
     cx.save();
+    // ゴール内のうっすらした的エリア
     cx.fillStyle = color;
-    cx.globalAlpha = 0.85;
+    cx.globalAlpha = 0.16;
+    cx.fillRect(sx(gx === 0 ? 0 : W - 64), sy(gy), ss(64), ss(GOAL_H));
+    // ゴールラインの柱
+    cx.globalAlpha = 0.9;
     cx.fillRect(sx(gx), sy(gy), ss(GOAL_DEPTH), ss(GOAL_H));
-    cx.globalAlpha = 0.18;
-    cx.fillRect(sx(gx === 0 ? 0 : W - 60), sy(gy), ss(60), ss(GOAL_H));
+    // ゴールネット風の点線
+    cx.globalAlpha = 0.45;
+    cx.strokeStyle = color; cx.lineWidth = ss(2);
+    const step = GOAL_H / 6;
+    for (let i = 0; i <= 6; i++) {
+      cx.beginPath();
+      cx.moveTo(sx(gx === 0 ? 0 : W - 64), sy(gy + i * step));
+      cx.lineTo(sx(gx === 0 ? 64 : W), sy(gy + i * step));
+      cx.stroke();
+    }
+    // ゴール上下のポスト（白）
+    cx.globalAlpha = 1;
+    cx.fillStyle = '#ffffff';
+    cx.fillRect(sx(gx === 0 ? 0 : W - 64), sy(gy - 6), ss(64), ss(6));
+    cx.fillRect(sx(gx === 0 ? 0 : W - 64), sy(gy + GOAL_H), ss(64), ss(6));
     cx.restore();
   }
 

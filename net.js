@@ -54,11 +54,12 @@ const Net = (() => {
   function setupConn() {
     conn.on('open', () => {
       connected = true;
+      startKeepAlive();
       emit('connected', { isHost });
       if (isHost) send({ t: 'hello', role: 'host' });
     });
     conn.on('data', (d) => handleData(d));
-    conn.on('close', () => { connected = false; emit('disconnected'); });
+    conn.on('close', () => { connected = false; stopKeepAlive(); emit('disconnected'); });
     conn.on('error', (err) => emit('error', translateErr(err)));
   }
 
@@ -70,12 +71,22 @@ const Net = (() => {
       case 'snapshot':    emit('snapshot', d.s); break;     // クライアントが受信
       case 'rematch':     emit('rematch'); break;
       case 'chat':        emit('chat', d.msg); break;
+      case 'ping':        send({ t: 'pong', ts: d.ts }); break;
+      case 'pong':        break;
     }
   }
 
   function send(obj) {
     if (conn && connected) { try { conn.send(obj); } catch (e) {} }
   }
+
+  // キープアライブ（接続維持・切断検知補助）
+  let pingTimer = null;
+  function startKeepAlive() {
+    stopKeepAlive();
+    pingTimer = setInterval(() => { if (connected) send({ t: 'ping', ts: Date.now() }); }, 4000);
+  }
+  function stopKeepAlive() { if (pingTimer) { clearInterval(pingTimer); pingTimer = null; } }
 
   function translateErr(err) {
     const t = (err && err.type) || '';
@@ -86,6 +97,7 @@ const Net = (() => {
   }
 
   function cleanup() {
+    stopKeepAlive();
     try { if (conn) conn.close(); } catch (e) {}
     try { if (peer) peer.destroy(); } catch (e) {}
     peer = null; conn = null; connected = false;
