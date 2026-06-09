@@ -1,0 +1,13 @@
+{
+  "name": "Magnet Bounce Arena",
+  "short_name": "MagnetBounce",
+  "description": "磁力をあやつる2分間の白熱P2P対戦アクション",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#eef3fb",
+  "theme_color": "#2f6bff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3f6fb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Magnet Bounce Arena</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+</head>
+<body>
+  <!-- 縦画面のときに表示する回転うながし -->
+  <div id="rotate-overlay" class="rotate-overlay hidden">
+    <div class="rotate-inner">
+      <div class="rotate-phone">📱</div>
+      <h2>スマホを横にしてください</h2>
+      <p>Magnet Bounce Arena は横画面でプレイします</p>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- ====================== タイトル画面 ====================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-bg"></div>
+      <div class="title-content">
+        <div class="logo">
+          <span class="logo-mag">MAGNET</span>
+          <span class="logo-bounce">BOUNCE</span>
+          <span class="logo-arena">ARENA</span>
+        </div>
+        <p class="tagline">磁力をあやつる2分間の白熱バトル</p>
+        <div class="title-buttons">
+          <button class="btn btn-primary" data-action="solo">🤖 ひとりで遊ぶ (CPU対戦)</button>
+          <button class="btn btn-online" data-action="online">🌐 オンライン対戦</button>
+          <button class="btn btn-ghost" data-action="howto">📖 あそびかた</button>
+          <button class="btn btn-ghost" data-action="settings">⚙️ 設定</button>
+        </div>
+      </div>
+      <div class="title-footer">PeerJS P2P / サーバー不要・完全無料</div>
+    </section>
+
+    <!-- ====================== あそびかた ====================== -->
+    <section id="screen-howto" class="screen">
+      <div class="panel">
+        <h2 class="panel-title">あそびかた</h2>
+        <div class="howto-grid">
+          <div class="howto-item">
+            <div class="howto-icon">👆</div>
+            <h3>移動</h3>
+            <p>画面をタップ／クリックした方向へ加速します。</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">🧲</div>
+            <h3>引き寄せ</h3>
+            <p>「引」ボタンで近くのコアや相手を自分に引き寄せます。</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">💥</div>
+            <h3>反発</h3>
+            <p>「反」ボタンで近くのコアや相手を弾き飛ばします。</p>
+          </div>
+          <div class="howto-item">
+            <div class="howto-icon">🥅</div>
+            <h3>得点</h3>
+            <p>黄色いコアを相手のゴールに入れると1点。2分でハイスコア勝ち！</p>
+          </div>
+        </div>
+        <button class="btn btn-primary" data-action="back-title">もどる</button>
+      </div>
+    </section>
+
+    <!-- ====================== 設定 ====================== -->
+    <section id="screen-settings" class="screen">
+      <div class="panel">
+        <h2 class="panel-title">設定</h2>
+        <div class="settings-row">
+          <label>BGM 音量</label>
+          <input type="range" id="set-bgm" min="0" max="100" value="55" />
+        </div>
+        <div class="settings-row">
+          <label>効果音 音量</label>
+          <input type="range" id="set-sfx" min="0" max="100" value="80" />
+        </div>
+        <div class="settings-row">
+          <label>CPUの強さ</label>
+          <select id="set-cpu">
+            <option value="easy">よわい</option>
+            <option value="normal" selected>ふつう</option>
+            <option value="hard">つよい</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" data-action="back-title">もどる</button>
+      </div>
+    </section>
+
+    <!-- ====================== オンラインロビー ====================== -->
+    <section id="screen-lobby" class="screen">
+      <div class="panel">
+        <h2 class="panel-title">オンライン対戦</h2>
+        <div class="lobby-actions">
+          <button class="btn btn-primary" data-action="create-room">🏠 部屋を作成</button>
+          <div class="join-box">
+            <input type="text" id="join-code" placeholder="ルームコードを入力" maxlength="8" autocapitalize="characters" />
+            <button class="btn btn-online" data-action="join-room">🔑 部屋に参加</button>
+          </div>
+        </div>
+        <div id="lobby-status" class="lobby-status">
+          <div class="status-line">ボタンを押して対戦をはじめましょう。</div>
+        </div>
+        <div id="room-info" class="room-info hidden">
+          <div class="room-code-box">
+            <span class="room-code-label">ルームコード</span>
+            <span id="room-code" class="room-code">------</span>
+            <button class="btn btn-mini" data-action="copy-code">コピー</button>
+          </div>
+          <div id="peer-list" class="peer-list">
+            <div class="peer-chip me">あなた</div>
+          </div>
+          <button id="host-start" class="btn btn-primary hidden" data-action="host-start">⚔️ 対戦開始</button>
+          <div id="client-wait" class="status-line hidden">ホストの開始を待っています…</div>
+        </div>
+        <button class="btn btn-ghost" data-action="back-title">もどる</button>
+      </div>
+    </section>
+
+    <!-- ====================== ゲーム画面 ====================== -->
+    <section id="screen-game" class="screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD 上部 -->
+      <div class="hud-top">
+        <div class="hud-score score-blue">
+          <span class="hud-name" id="name-blue">あなた</span>
+          <span class="hud-pts" id="score-blue">0</span>
+        </div>
+        <div class="hud-timer">
+          <span id="timer">2:00</span>
+          <span class="hud-speed" id="speed-tag">SPEED ×1.0</span>
+        </div>
+        <div class="hud-score score-red">
+          <span class="hud-name" id="name-red">あいて</span>
+          <span class="hud-pts" id="score-red">0</span>
+        </div>
+      </div>
+
+      <!-- 中央メッセージ（GOAL等） -->
+      <div id="center-msg" class="center-msg hidden"></div>
+
+      <!-- 操作ボタン（横画面・左右配置・かぶらない） -->
+      <div class="controls">
+        <button id="btn-attract" class="ctrl-btn ctrl-attract" data-power="attract">
+          <span class="ctrl-icon">🧲</span>
+          <span class="ctrl-label">引</span>
+          <span class="ctrl-cd"></span>
+        </button>
+        <button id="btn-repel" class="ctrl-btn ctrl-repel" data-power="repel">
+          <span class="ctrl-icon">💥</span>
+          <span class="ctrl-label">反</span>
+          <span class="ctrl-cd"></span>
+        </button>
+      </div>
+
+      <button class="btn btn-mini btn-quit" data-action="quit">✕</button>
+    </section>
+
+    <!-- ====================== リザルト ====================== -->
+    <section id="screen-result" class="screen">
+      <div class="panel result-panel">
+        <h2 id="result-title" class="result-title">勝利！</h2>
+        <div class="result-score">
+          <span class="result-blue" id="result-blue">0</span>
+          <span class="result-vs">-</span>
+          <span class="result-red" id="result-red">0</span>
+        </div>
+        <div class="result-buttons">
+          <button id="btn-rematch" class="btn btn-primary" data-action="rematch">🔄 もう一度</button>
+          <button class="btn btn-ghost" data-action="back-title">🏠 タイトルへ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+  <script src="net.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

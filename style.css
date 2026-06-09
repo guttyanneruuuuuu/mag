@@ -1,0 +1,230 @@
+/* ============================================================
+   Magnet Bounce Arena — 明るく見やすい配色 / 横画面最適化
+   テーマ: 明るいスカイ＆クリーム。ネオン暗色は不使用。
+   ============================================================ */
+:root {
+  --bg:        #eef3fb;       /* 明るい背景 */
+  --bg2:       #dbe7fb;
+  --panel:     #ffffff;
+  --ink:       #1f2a44;       /* 濃紺の文字。高コントラスト */
+  --ink-soft:  #5b6b8c;
+  --blue:      #2f6bff;       /* プレイヤー1 */
+  --blue-d:    #1d4fd0;
+  --red:       #ff4d5e;       /* プレイヤー2 */
+  --red-d:     #d62f43;
+  --yellow:    #ffcf33;       /* コア */
+  --green:     #2fbf71;
+  --line:      #c6d4ec;
+  --shadow:    0 8px 24px rgba(31,42,68,.16);
+  --radius:    18px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  overflow: hidden;
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#app { position: fixed; inset: 0; }
+
+/* ---------- 画面切り替え ---------- */
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+  align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.screen.active { display: flex; }
+.hidden { display: none !important; }
+
+/* ---------- ボタン共通 ---------- */
+.btn {
+  border: none; cursor: pointer;
+  font-size: clamp(15px, 2.6vh, 20px);
+  font-weight: 800;
+  padding: 14px 22px;
+  border-radius: 14px;
+  color: #fff;
+  background: var(--blue);
+  box-shadow: var(--shadow);
+  transition: transform .08s ease, filter .15s ease;
+  letter-spacing: .02em;
+}
+.btn:active { transform: scale(.96); filter: brightness(.96); }
+.btn-primary { background: linear-gradient(135deg, var(--blue), var(--blue-d)); }
+.btn-online  { background: linear-gradient(135deg, var(--green), #1d9c59); }
+.btn-ghost   { background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+.btn-mini    { padding: 8px 14px; font-size: 14px; border-radius: 10px; background: var(--ink); }
+
+/* ============================================================
+   タイトル画面
+   ============================================================ */
+#screen-title { flex-direction: column; }
+.title-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 18% 25%, rgba(47,107,255,.18), transparent 40%),
+    radial-gradient(circle at 82% 30%, rgba(255,77,94,.18), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(255,207,51,.20), transparent 45%);
+}
+.title-content { position: relative; text-align: center; z-index: 2; }
+.logo {
+  display: flex; flex-direction: column; line-height: .92;
+  font-weight: 900; font-style: italic;
+  filter: drop-shadow(0 4px 0 rgba(31,42,68,.15));
+}
+.logo-mag    { font-size: clamp(34px, 9vh, 76px); color: var(--blue); }
+.logo-bounce { font-size: clamp(34px, 9vh, 76px); color: var(--red); }
+.logo-arena  { font-size: clamp(22px, 5vh, 44px); color: var(--ink); letter-spacing: .18em; margin-top: 4px; }
+.tagline { color: var(--ink-soft); font-weight: 700; margin: 14px 0 22px; font-size: clamp(13px, 2.4vh, 18px); }
+.title-buttons { display: flex; flex-direction: column; gap: 12px; width: min(86vw, 360px); margin: 0 auto; }
+.title-footer { position: absolute; bottom: 10px; width: 100%; text-align: center; color: var(--ink-soft); font-size: 12px; z-index: 2; }
+
+/* ============================================================
+   汎用パネル（あそびかた・設定・ロビー・リザルト）
+   ============================================================ */
+.panel {
+  position: relative; z-index: 2;
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: clamp(18px, 4vh, 34px);
+  width: min(92vw, 720px);
+  max-height: 92vh; overflow-y: auto;
+  text-align: center;
+}
+.panel-title { margin: 0 0 18px; font-size: clamp(22px, 4.5vh, 34px); color: var(--ink); }
+
+.howto-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+.howto-item { background: var(--bg); border-radius: 14px; padding: 14px 10px; }
+.howto-icon { font-size: clamp(26px, 5vh, 40px); }
+.howto-item h3 { margin: 8px 0 6px; font-size: clamp(14px, 2.6vh, 18px); }
+.howto-item p { margin: 0; font-size: clamp(11px, 2vh, 14px); color: var(--ink-soft); line-height: 1.45; }
+
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+.settings-row label { font-weight: 700; }
+.settings-row input[type=range] { flex: 1; accent-color: var(--blue); }
+.settings-row select { padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); font-weight: 700; color: var(--ink); }
+#screen-settings .btn-primary, #screen-howto .btn-primary { margin-top: 18px; }
+
+/* ---------- ロビー ---------- */
+.lobby-actions { display: flex; flex-direction: column; gap: 14px; align-items: center; margin-bottom: 16px; }
+.join-box { display: flex; gap: 8px; width: min(86vw, 460px); }
+.join-box input {
+  flex: 1; padding: 13px 16px; border-radius: 12px; border: 2px solid var(--line);
+  font-size: 18px; font-weight: 800; text-align: center; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--ink);
+}
+.lobby-status { color: var(--ink-soft); margin: 6px 0 14px; min-height: 22px; font-weight: 600; }
+.status-line { padding: 4px 0; }
+.room-info { background: var(--bg); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.room-code-box { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.room-code-label { color: var(--ink-soft); font-weight: 700; }
+.room-code { font-size: clamp(26px, 6vh, 42px); font-weight: 900; letter-spacing: .2em; color: var(--blue); }
+.peer-list { display: flex; gap: 8px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
+.peer-chip { background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 800; }
+.peer-chip.me { border-color: var(--blue); color: var(--blue); }
+.peer-chip.opp { border-color: var(--red); color: var(--red); }
+#screen-lobby .btn-ghost { margin-top: 6px; }
+
+/* ============================================================
+   ゲーム画面
+   ============================================================ */
+#screen-game { padding: 0; }
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+/* HUD 上部 */
+.hud-top {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 0;
+  pointer-events: none; z-index: 5;
+}
+.hud-score { display: flex; flex-direction: column; align-items: center; min-width: 84px;
+  background: rgba(255,255,255,.85); border-radius: 0 0 14px 14px; padding: 6px 14px 10px; box-shadow: var(--shadow); }
+.hud-name { font-size: clamp(11px, 2vh, 14px); font-weight: 800; }
+.hud-pts  { font-size: clamp(26px, 6vh, 44px); font-weight: 900; line-height: 1; }
+.score-blue { border-top: 5px solid var(--blue); } .score-blue .hud-pts, .score-blue .hud-name { color: var(--blue-d); }
+.score-red  { border-top: 5px solid var(--red); }  .score-red .hud-pts,  .score-red .hud-name  { color: var(--red-d); }
+.hud-timer { display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: rgba(255,255,255,.9); border-radius: 0 0 14px 14px; padding: 6px 18px 8px; box-shadow: var(--shadow); }
+#timer { font-size: clamp(22px, 5vh, 38px); font-weight: 900; color: var(--ink); }
+.hud-speed { font-size: clamp(10px, 1.8vh, 13px); font-weight: 800; color: var(--green); letter-spacing: .05em; }
+
+/* 中央メッセージ */
+.center-msg {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-size: clamp(40px, 14vh, 120px); font-weight: 900; font-style: italic;
+  color: var(--yellow); text-shadow: 0 4px 0 rgba(31,42,68,.25), 0 0 24px rgba(255,207,51,.6);
+  z-index: 6; pointer-events: none; animation: pop .5s ease;
+}
+@keyframes pop { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 0; } 60% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1); } }
+
+/* 操作ボタン：横画面で左右に分け、かぶらないよう右下まとめ */
+.controls {
+  position: absolute; z-index: 5;
+  right: calc(18px + env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex; gap: 16px;
+  pointer-events: none;
+}
+.ctrl-btn {
+  pointer-events: auto;
+  position: relative;
+  width: clamp(72px, 15vh, 110px); height: clamp(72px, 15vh, 110px);
+  border-radius: 50%; border: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; font-weight: 900;
+  box-shadow: 0 6px 18px rgba(31,42,68,.28);
+  overflow: hidden;
+  transition: transform .08s ease;
+}
+.ctrl-btn:active { transform: scale(.92); }
+.ctrl-attract { background: radial-gradient(circle at 35% 30%, #5d8bff, var(--blue-d)); }
+.ctrl-repel   { background: radial-gradient(circle at 35% 30%, #ff7d8a, var(--red-d)); }
+.ctrl-icon { font-size: clamp(22px, 5vh, 36px); }
+.ctrl-label { font-size: clamp(13px, 2.6vh, 18px); margin-top: -2px; }
+.ctrl-cd {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,.55);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  pointer-events: none;
+}
+.ctrl-btn.cooling .ctrl-cd { transform: scaleY(1); transition: transform .5s linear; }
+
+.btn-quit { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 7; background: rgba(31,42,68,.7); }
+
+/* ============================================================
+   リザルト
+   ============================================================ */
+.result-panel { width: min(90vw, 520px); }
+.result-title { font-size: clamp(30px, 7vh, 56px); font-weight: 900; margin: 0 0 10px; }
+.result-title.win  { color: var(--green); }
+.result-title.lose { color: var(--red-d); }
+.result-title.draw { color: var(--ink-soft); }
+.result-score { font-size: clamp(40px, 9vh, 70px); font-weight: 900; margin: 8px 0 22px; }
+.result-blue { color: var(--blue); } .result-red { color: var(--red); } .result-vs { color: var(--ink-soft); margin: 0 12px; }
+.result-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   回転うながし（縦画面のとき）
+   ============================================================ */
+.rotate-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(160deg, var(--bg), var(--bg2));
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.rotate-inner { padding: 20px; }
+.rotate-phone { font-size: 70px; animation: rotateHint 1.6s ease-in-out infinite; }
+@keyframes rotateHint { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-90deg); } }
+.rotate-overlay h2 { color: var(--ink); margin: 14px 0 8px; }
+.rotate-overlay p  { color: var(--ink-soft); margin: 0; }
+
+/* 縦画面ではゲーム/ロビーなどでも回転うながしを優先表示するため、
+   JSでクラス body.portrait を切り替えて制御する */
